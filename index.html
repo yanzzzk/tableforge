@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TableForge — Every number in the report, traceable to the plan</title>
+<meta name="description" content="TableForge: specification-first generation of clinical study report tables from ADaM, with cell-level traceability. Stage 1 concept for the HopeAI JPM 2027 Clinical Dev Benchmark Challenge.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a2 2 0 00-2-2H6a2 2 0 00-2 2v9a2 2 0 002 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<nav class="nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"></span>TableForge</a>
+    <div class="links">
+      <a href="#problem">Problem</a>
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#benchmark">Evaluation</a>
+      <a href="https://yanzzzk.github.io/tableforge/paper/TableForge_Stage1_paper.pdf" target="_blank" rel="noopener">Paper</a>
+    </div>
+    <div class="right">
+      <span class="tag">Stage 1 concept · Dec 16, 2026</span>
+      <a class="pill sm primary" href="https://yanzzzk.github.io/tableforge/video/TableForge_demo_720p.mp4" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Watch the film</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow"></div>
+  <div class="wrap">
+    <p class="eyebrow reveal">HopeAI Clinical Dev Benchmark Challenge · Stage 1 concept · Clinical data analysis</p>
+    <h1 class="display reveal" style="--i:1">Every number in the report, traceable to the plan.</h1>
+    <p class="lead reveal" style="--i:2">TableForge reads the statistical analysis plan and the ADaM datasets, writes a machine-readable analysis specification for the statistician to approve, and has a deterministic engine compute every table. The language model never produces a number.</p>
+    <div class="cta reveal" style="--i:3">
+      <a class="pill primary" href="#demo">Try the interactive demo</a>
+      <a class="pill" href="https://yanzzzk.github.io/tableforge/video/TableForge_demo_720p.mp4" target="_blank" rel="noopener"><svg><use href="#i-play"/></svg>Watch the film</a>
+    </div>
+    <p class="hint reveal" style="--i:4">Prefer hands-free? <a href="?autoplay=1">Play the two-minute guided tour in this browser →</a></p>
+    <div class="tiles">
+      <div class="tile reveal" style="--i:5"><div class="num grad-text" data-count="254">254</div><div class="lbl">subjects · 12 ADaM datasets</div><div class="cap">read, checked against define.xml, modelled once</div></div>
+      <div class="tile reveal" style="--i:6"><div class="num grad-text" data-count="30">30</div><div class="lbl">tables in the CSR package</div><div class="cap">one approved specification, rendered in the shell layout</div></div>
+      <div class="tile reveal" style="--i:7"><div class="num grad-text" data-count="1">1</div><div class="lbl">question asked of the statistician</div><div class="cap">the only ambiguity that changed a reported number</div></div>
+    </div>
+    <p class="tiles-cap reveal" style="--i:8">CDISC Pilot prototype (CDISCPILOT01, PHUSE Test Data Factory). Counts are computed from the public ADaM; the open point and its probe are illustrative until Stage 2.</p>
+  </div>
+</header>
+
+<section class="section alt" id="problem">
+  <div class="wrap">
+    <p class="eyebrow reveal">The problem</p>
+    <h2 class="h2 reveal" style="--i:1; max-width: 900px">Database lock to tables should not take a quarter.</h2>
+    <p class="lead reveal" style="--i:2; max-width: 820px">After a trial locks its database, the hundreds of tables in the clinical study report are still produced one program at a time from a plan written for people. The user is the statistician of record, and the queue is measured in months.</p>
+    <div class="cards3">
+      <div class="pcard reveal" data-film-reveal style="--i:1"><div class="ic"><svg><use href="#i-clock"/></svg></div><h3>Months of hand programming</h3><p>Every table is a separate program against the same SAP. Definitions drift between tables, the same N is re-derived thirty times, and a late shell change means re-touching every program.</p></div>
+      <div class="pcard reveal" data-film-reveal style="--i:2"><div class="ic"><svg><use href="#i-copy"/></svg></div><h3>Two programs, one misread SAP</h3><p>Double programming catches typos, not interpretation. When the plan is under-specified, two programmers, or two LLM-written programs, can misread the same sentence in the same way and agree.</p></div>
+      <div class="pcard reveal" data-film-reveal style="--i:3"><div class="ic"><svg><use href="#i-queue"/></svg></div><h3>Re-analysis waits in the same queue</h3><p>The question that decides what happens next, a subgroup, another population, sits behind the paperwork. When it is finally run, nobody counts how many analyses were tried.</p></div>
+    </div>
+    <div class="callout reveal" data-film-reveal style="--i:2">
+      <div class="k">Where current AI falls short</div>
+      <p>General LLMs write one program per table and are judged by whether the code ran. In a 2026 PharmaSUG study, <b>70% of TLF templates became executable only after three to five debugging rounds</b>, with no numerical ground truth, and a second LLM-written QC program shares the same misreadings. TableForge moves the model to the place where language is the task, the specification, and keeps arithmetic deterministic.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <div class="wrap product-intro center">
+    <p class="eyebrow reveal">Interactive demo</p>
+    <h2 class="h2 reveal" style="--i:1">Four screens. Four checkpoints. One approved specification.</h2>
+    <p class="lead reveal" style="--i:2">Click through the prototype. Every count below is computed from the public CDISC Pilot ADaM. SAP quotations, probe values and run records are illustrative until the Stage 2 implementation.</p>
+  </div>
+
+  <div class="frame reveal" id="frame" style="--i:2">
+    <div class="chrome">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="url"><svg><use href="#i-lock"/></svg>tableforge.app / studies / CDISCPILOT01 / spec v<span id="url-ver">1.3</span></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="app">
+      <div class="app-head">
+        <span class="brand"><span class="mark"></span>TableForge</span>
+        <span class="study"><b>CDISCPILOT01</b><span class="dot"></span>Xanomeline transdermal · Alzheimer’s disease<span class="dot"></span>ADaM lock 2026-11-30<span class="dot"></span>254 subjects · 12 datasets · 30 shells</span>
+        <span class="right"><span class="chip l">LLM · Claude Opus 5.5 · T = 0</span><span class="chip e">Engine · R 4.4 · cards 0.5</span><span class="avatar" title="Y. Li · statistician of record">YL</span></span>
+      </div>
+      <nav class="rail" aria-label="Steps">
+        <div class="label">Workflow</div>
+        <button class="step" data-step="1" type="button"><span class="num"><span class="n">1</span><svg class="ck" viewBox="0 0 26 26"><path d="M7.5 13.5l3.6 3.6L18.8 9.5"/></svg></span><span><span class="t">Study model</span><span class="cp">Checkpoint 1 · confirm once, reuse everywhere</span></span></button>
+        <button class="step" data-step="2" type="button"><span class="num"><span class="n">2</span><svg class="ck" viewBox="0 0 26 26"><path d="M7.5 13.5l3.6 3.6L18.8 9.5"/></svg></span><span><span class="t">Analysis spec &amp; open points</span><span class="cp">Checkpoint 2 · decide only what matters</span></span></button>
+        <button class="step" data-step="3" type="button"><span class="num"><span class="n">3</span><svg class="ck" viewBox="0 0 26 26"><path d="M7.5 13.5l3.6 3.6L18.8 9.5"/></svg></span><span><span class="t">Tables &amp; lineage</span><span class="cp">Checkpoint 3 · approve the package</span></span></button>
+        <button class="step" data-step="4" type="button"><span class="num"><span class="n">4</span><svg class="ck" viewBox="0 0 26 26"><path d="M7.5 13.5l3.6 3.6L18.8 9.5"/></svg></span><span><span class="t">Change requests</span><span class="cp">Checkpoint 4 · re-analysis, labelled honestly</span></span></button>
+        <div class="legend">
+          <div><span class="chip s">Specified</span>quoted from the SAP</div>
+          <div><span class="chip c">Convention</span>industry default, shown</div>
+          <div><span class="chip o">Open</span>needs your decision</div>
+          <div><span class="chip l">LLM</span>language task, no numbers</div>
+          <div><span class="chip e">engine</span>deterministic, every number</div>
+        </div>
+      </nav>
+      <div class="stage" id="stage">
+
+        <!-- Screen 1 -->
+        <section class="screen" data-step="1" aria-label="Study model">
+          <div class="sh"><div><h1>Study model — confirm once, reused by all 30 tables</h1><p>The LLM read the SAP (42 pages) and the ADaM define.xml. Every definition is shown with the SAP sentence it came from and a check against the data that was actually delivered.</p></div></div>
+          <div class="card" style="padding: 6px 10px 8px">
+            <table class="tbl" id="def-table">
+              <thead><tr><th style="width:16%">Definition</th><th style="width:31%">Value found in ADaM</th><th style="width:32%">Source in SAP &nbsp;<span class="chip l">LLM</span></th><th style="width:13%">Data check &nbsp;<span class="chip e">engine</span></th><th style="width:9%">Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="bar"><span class="sum"><b>12 definitions</b> · 9 Specified · 2 Convention · 1 Open · 30 tables depend on them</span><span class="sp"></span><button class="ab" type="button">Edit a definition</button><button class="ab human" type="button" id="btn-confirm">Confirm study model <span style="opacity:.8">· Checkpoint 1</span><svg><use href="#i-arrow"/></svg></button></div>
+          <p class="note">Prototype note: population and demographic counts are computed from the public CDISC Pilot ADaM (PHUSE Test Data Factory). SAP section numbers and quotations are illustrative; model-based values are placeholders until Stage 2.</p>
+        </section>
+
+        <!-- Screen 2 -->
+        <section class="screen" data-step="2" aria-label="Analysis specification">
+          <div class="sh"><div><h1>Analysis specification — 30 shells mapped, <span id="op-count">3 tables need a decision</span></h1><p>Each shell was mapped to CDISC ARS analyses (population × subset × method × cells). Where the SAP admits more than one reading, the engine computed both; you are asked only when the numbers differ.</p></div></div>
+          <div class="grid2">
+            <div class="card" style="padding: 10px 10px 8px">
+              <h2 style="padding: 4px 6px 0">Shells → analyses <span class="chip g">30 of 30 mapped</span><span class="chip e">116 analysis results (ARS analyses) across 30 tables</span><span class="chip g">12 shared definitions reused</span></h2>
+              <table class="tbl" id="tables-table">
+                <thead><tr><th>Table</th><th>Title (from shell)</th><th class="num">Analyses</th><th>Tags</th><th>Status</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div>
+              <div class="card op" id="op-card">
+                <h2><span class="chip o">Open point 1 of 1</span>End-of-treatment record<span class="sp"></span><span class="chip g">affects 14-7.01 · 02 · 03</span></h2>
+                <div class="sap" id="op-sap"></div>
+                <div class="kv" style="margin-top:12px">
+                  <b class="k">Reading A</b><span class="v" id="op-a"></span>
+                  <b class="k">Reading B</b><span class="v" id="op-b"></span>
+                  <b class="k">Materiality</b><span class="v"><span class="chip e" style="margin-right:6px">engine</span><span id="op-probe"></span></span>
+                  <b class="k">Why it matters</b><span class="v"><span class="chip l" style="margin-right:6px">LLM</span><span id="op-why"></span></span>
+                </div>
+                <div class="opt"><button class="ab primary" type="button" id="btn-reading-a">Use reading A</button><button class="ab" type="button">Use reading B</button><button class="ab" type="button">A, with B as sensitivity</button></div>
+                <div class="resolved"><svg><use href="#i-check"/></svg><span>Resolved: reading A, the SAP text. Recorded in the specification with both readings and the probe; 14-7.01, 14-7.02 and 14-7.03 are ready.</span></div>
+              </div>
+              <div class="card">
+                <h2><span class="chip gap">Derivation gap</span>14-3.13 MMSE change at Week 24</h2>
+                <p>The shell requests change from baseline in MMSE, but the delivered ADaM contains MMSE at baseline only (<code>ADSL.MMSETOT</code>); no post-baseline MMSE exists in any dataset. TableForge will not derive a substitute.</p>
+                <div class="opt"><button class="ab" type="button">Request ADaM update</button><button class="ab" type="button">Mark table not applicable</button></div>
+              </div>
+              <div class="card">
+                <h2><span class="chip c">Resolved without asking</span>2 conventions logged</h2>
+                <p>AE percentage denominators: safety N vs ITT N are identical in this study (254 = 254), so no question was raised; a footnote was added. Site pooling: SITEGR1 used as delivered and documented in the spec.</p>
+              </div>
+              <div class="bar"><span class="sum" id="signoff-sum">1 open point pending</span><span class="sp"></span><button class="ab human" type="button" id="btn-signoff">Sign off specification <span style="opacity:.8">· Checkpoint 2</span><svg><use href="#i-arrow"/></svg></button></div>
+            </div>
+          </div>
+          <p class="note">Prototype on the public CDISC Pilot ADaM. Arm sizes, populations and Table 14-2.01 values are computed from the data; SAP quotations, probe values, analysis counts and run records are illustrative.</p>
+        </section>
+
+        <!-- Screen 3 -->
+        <section class="screen" data-step="3" aria-label="Tables and lineage">
+          <div class="sh"><div><h1>Tables &amp; lineage — click any number to see why it is what it is</h1><p>Table 14-2.01 rendered in the shell’s layout from the analysis results dataset. Every cell carries its data subset, specification node, code and SAP sentence.</p></div></div>
+          <div class="grid2">
+            <div class="card">
+              <h2>Table 14-2.01 &nbsp;Summary of Demographic and Baseline Characteristics — ITT population<span class="sp"></span><span class="chip g">RTF · DOCX · PDF</span></h2>
+              <div id="demog-badges"></div>
+              <table class="tbl" id="demog-table" style="margin-top:6px"><thead></thead><tbody></tbody></table>
+              <p class="note" id="demog-footnote"></p>
+            </div>
+            <div>
+              <div class="card" id="lineage">
+                <h2><span class="chip l">lineage</span>Cell<span class="sp"></span><span class="chip g" id="lin-id"></span></h2>
+                <div class="lineage-head"><span class="big" id="lin-value"></span><span class="where" id="lin-where"></span></div>
+                <div class="lineage-body" id="lin-body"></div>
+                <div class="opt"><button class="ab" type="button">Open ARD row</button><button class="ab" type="button">Export lineage (JSON)</button><button class="ab" type="button">Open R session here</button></div>
+              </div>
+              <div class="card">
+                <h2>Package verification<span class="sp"></span><span class="chip ok">29 tables pass</span><span class="chip g">1 not applicable</span></h2>
+                <div class="kv">
+                  <b class="k">Structure</b><span class="v">29 / 29 match shell rows, columns, labels and order</span>
+                  <b class="k">Invariants</b><span class="v">population N identical across 29 tables; AE preferred-term counts nest within system organ class; shift-table rows sum to baseline N</span>
+                  <b class="k">Lineage</b><span class="v">3,412 / 3,412 numeric cells have full lineage</span>
+                  <b class="k">Open points</b><span class="v">1 decided (reading A), 0 pending · silent choices: 0</span>
+                </div>
+              </div>
+              <div class="bar"><span class="sp"></span><button class="ab" type="button">Export package</button><button class="ab human" type="button" id="btn-approve-pkg">Approve package <span style="opacity:.8">· Checkpoint 3</span><svg><use href="#i-arrow"/></svg></button></div>
+            </div>
+          </div>
+          <p class="note">Prototype on the public CDISC Pilot ADaM. Arm sizes, populations and Table 14-2.01 values are computed from the data; SAP quotations, probe values, analysis counts and run records are illustrative.</p>
+        </section>
+
+        <!-- Screen 4 -->
+        <section class="screen" data-step="4" aria-label="Change request">
+          <div class="sh"><div><h1>Change request — re-analysis as a spec edit, labelled honestly</h1><p>A reviewer asks a new question after seeing the package. TableForge turns it into a spec diff, shows exactly what would change, labels anything outside the SAP as post hoc, and computes nothing until you approve.</p></div></div>
+          <div class="grid2">
+            <div>
+              <div class="card">
+                <h2>Request<span class="sp"></span><span class="chip g">from: clinical lead · 2026-12-15</span></h2>
+                <div class="request" id="req-text"></div>
+              </div>
+              <div class="card">
+                <h2><span class="chip l">LLM</span>Interpretation<span style="color:var(--ter)">→</span><span class="chip e">engine</span>Spec diff and impact</h2>
+                <table class="tbl" id="impact-table">
+                  <thead><tr><th style="width:21%">Change</th><th style="width:31%">Spec diff</th><th style="width:28%">Pre-specified?</th><th>Affected tables</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <div class="kv" style="margin-top:12px">
+                  <b class="k">Subgroup sizes</b><span class="v"><span class="chip e" style="margin-right:6px">engine</span><span id="chg-subgroups"></span></span>
+                  <b class="k">Will compute</b><span class="v" id="chg-computed"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <h2>Multiplicity ledger<span class="sp"></span><span class="chip g">updated live</span></h2>
+                <div class="ledger" id="ledger"></div>
+                <p class="note">The ledger travels with the package and is printed in the CSR appendix, so a regulator or partner sees how many analyses were run, not only the ones that looked good.</p>
+              </div>
+              <div class="card">
+                <h2>“What changed” report<span class="sp"></span><span class="chip l">drafted by LLM</span></h2>
+                <ul class="report" id="report"></ul>
+              </div>
+              <div class="bar"><span class="sp"></span><button class="ab danger" type="button">Reject</button><button class="ab" type="button">Edit interpretation</button><button class="ab human" type="button" id="btn-approve-chg">Approve change and labels <span style="opacity:.8">· Checkpoint 4</span><svg><use href="#i-arrow"/></svg></button></div>
+            </div>
+          </div>
+          <div class="grid2 row3">
+            <div class="card">
+              <h2><span class="chip e">engine</span>Regeneration plan<span class="sp"></span><span class="chip g">runs only after Checkpoint 4</span></h2>
+              <ol class="plan">
+                <li class="anim-row" style="--i:0"><b>Recompute the ARD</b> for 14-3.01 (efficacy population) and the subgroup tables 14-3.01-S1 / S2 (MMSE &lt;20 / ≥20).</li>
+                <li class="anim-row" style="--i:1"><b>Re-render the 3 tables</b> in the shell layout (RTF · DOCX · PDF), titles and footnotes from spec v1.4.</li>
+                <li class="anim-row" style="--i:2"><b>Re-run cross-table invariants</b>: one N per population everywhere, percentages sum to 100, AE counts nest.</li>
+                <li class="anim-row" style="--i:3"><b>Byte-compare the 28 unaffected tables</b> against package v1.3; record the hashes in the release note.</li>
+              </ol>
+            </div>
+            <div class="card">
+              <h2><span class="chip l">LLM</span>Release note (draft)<span class="sp"></span><span class="chip g">ARS spec 1.3 → 1.4</span><span class="chip c">auto-generated · awaiting CP4</span></h2>
+              <div class="relnote anim-row" style="--i:4">
+                <ul>
+                  <li><b>3 tables regenerated</b>: 14-3.01 on the efficacy population (sensitivity, SAP §9.4); 14-3.01-S1 / S2 new, by baseline MMSE.</li>
+                  <li><b>2 post-hoc analyses</b> labelled <span class="stamp sm">POST HOC</span> in titles, footnotes and the ledger.</li>
+                  <li><b>28 tables byte-identical</b> to package v1.3 (hash-verified).</li>
+                  <li><b>Pending</b>: Checkpoint 4 sign-off by the statistician of record.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="note">Prototype note: subgroup sizes and population counts are computed from the public CDISC Pilot ADaM; model-based estimates are produced only after approval (Stage 2).</p>
+        </section>
+
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"><span class="ic"><svg><use href="#i-check"/></svg></span><span id="toast-text"></span></div>
+  </div>
+  <p class="frame-hint">Click the steps on the left, or use <kbd>←</kbd> <kbd>→</kbd>. Click any number in Table 14-2.01 to see its lineage.</p>
+</section>
+
+<section class="section alt" id="how">
+  <div class="wrap">
+    <p class="eyebrow reveal">How it works</p>
+    <h2 class="h2 reveal" style="--i:1; max-width: 980px">The LLM reads and writes. The engine computes. The statistician decides.</h2>
+    <p class="lead reveal" style="--i:2; max-width: 820px">Five steps turn ADaM, the SAP and the shells into an approved specification and a verified package. The specification, in the CDISC Analysis Results Standard, is the only thing the model produces.</p>
+    <div class="steps5" id="steps5"></div>
+    <div class="loop reveal" id="loop">
+      <div class="lbl">Change loop · a reviewer’s question becomes a specification edit</div>
+      <div class="flow">
+        <div class="item"><span class="node">Reviewer request</span><span class="arr">→</span></div>
+        <div class="item"><span class="node llm">LLM · request becomes a spec diff</span><span class="arr">→</span></div>
+        <div class="item"><span class="node eng">engine · impact list, POST HOC tag, ledger</span><span class="arr">→</span></div>
+        <div class="item"><span class="node hum"><span class="dia"></span>CP4 · approve change and label</span><span class="arr">→</span></div>
+        <div class="item"><span class="node eng">engine · regenerate affected tables only</span><span class="arr">→</span></div>
+        <div class="item"><span class="node out">“what changed” report · 28 tables byte-identical</span></div>
+      </div>
+    </div>
+    <div class="legend-row reveal">
+      <span><i style="background:var(--indigo)"></i>LLM · language layer</span>
+      <span><i style="background:var(--teal)"></i>Deterministic engine</span>
+      <span><i style="background:var(--amber);border-radius:2px;transform:rotate(45deg)"></i>Human checkpoint (statistician of record)</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="benchmark">
+  <div class="wrap">
+    <p class="eyebrow reveal">Evaluation plan</p>
+    <h2 class="h2 reveal" style="--i:1; max-width: 900px">Pre-registered. Public data. Numerical ground truth.</h2>
+    <p class="lead reveal" style="--i:2; max-width: 860px">Stage 1 reports no results. The protocol below is fixed with this submission: four task sets, four comparison arms with identical inputs, one primary metric, and paired confidence intervals over tables.</p>
+    <div class="bench" id="bench-sets"></div>
+    <div class="arms reveal" id="bench-arms"></div>
+    <div class="metrics">
+      <div class="mcard reveal" style="--i:1"><div class="k">Primary metric</div><div class="primary" id="bench-primary"></div><p id="bench-analysis"></p></div>
+      <div class="mcard reveal" style="--i:2"><div class="k">Secondary metrics</div><div class="chips" id="bench-secondary"></div><p>Fairness: every arm receives identical inputs; human checkpoints are simulated by a fixed answer key that the direct-LLM arms also receive in their prompt. Questions asked of the key count as interventions.</p></div>
+    </div>
+    <div class="when reveal"><span><i></i>Pre-registered · results at Stage 3, January 5, 2027</span></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="brand"><span class="mark"></span>TableForge</span>
+    <span>Yan Li · M.S. Data Science, Columbia University · Stage 1 submission, HopeAI JPM 2027 Clinical Dev Benchmark Online Challenge</span>
+    <div class="links">
+      <a href="https://yanzzzk.github.io/tableforge/paper/TableForge_Stage1_paper.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+      <a href="https://yanzzzk.github.io/tableforge/diagram/TableForge_workflow.pdf" target="_blank" rel="noopener">Workflow diagram</a>
+      <a href="https://yanzzzk.github.io/tableforge/video/TableForge_demo_720p.mp4" target="_blank" rel="noopener">Product film</a>
+      <a href="https://github.com/yanzzzk/tableforge" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="ov-title" aria-hidden="true">
+  <div class="glow"></div>
+  <div class="inner">
+    <div class="mark"></div>
+    <h1>TableForge</h1>
+    <p>Specify once. Compute deterministically. Trace every number.</p>
+    <div class="sub">Specification-first generation of clinical study report tables from ADaM</div>
+  </div>
+</div>
+<div class="overlay" id="ov-end" aria-hidden="true">
+  <div class="glow"></div>
+  <div class="inner">
+    <div class="mark"></div>
+    <h1>TableForge</h1>
+    <p>Yan Li · Columbia University</p>
+    <div class="sub">HopeAI JPM 2027 Clinical Dev Benchmark Challenge · Stage 1</div>
+  </div>
+</div>
+<div class="ghost" id="ghost" aria-hidden="true"></div>
+
+<dialog class="film" id="film">
+  <button class="close" type="button" aria-label="Close" data-film-close>×</button>
+  <video id="film-video" controls preload="none"></video>
+  <div class="fallback" id="film-fallback" hidden>The product film is not available from this location. Open <a href="https://yanzzzk.github.io/tableforge/video/TableForge_demo_720p.mp4" target="_blank" rel="noopener">the film</a> directly, or <a href="?autoplay=1">play the guided tour in the browser</a>.</div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
